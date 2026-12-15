@@ -1,0 +1,136 @@
+# Pyright/Pylance: конструкторы моделей SQLAlchemy создаются динамически,
+# поэтому анализатор не видит их kwargs (ложные reportCallIssue).
+# pyright: reportCallIssue=false
+import os
+from decimal import Decimal, InvalidOperation
+from uuid import uuid4
+
+from werkzeug.utils import secure_filename
+
+from config import Config
+from extensions import db
+from models import Product
+from utils import allowed_file, uploads_url
+
+
+def _to_dict(product):
+    return {
+        'id': product.id,
+        'name': product.name,
+        'price': product.price,
+        'image': product.image,
+        'stock': product.stock,
+        'description': product.description,
+    }
+
+
+def list_products():
+    products = Product.query.order_by(Product.id).all()
+    return [_to_dict(p) for p in products], 200
+
+
+def add_product(name, price_raw, description, image_file):
+    name = (name or '').strip()
+    description = (description or '').strip()
+
+    if not name or not price_raw:
+        return {'status': 'error', 'message': 'Название и цена товара обязательны'}, 400
+    if len(name) < 3:
+        return {'status': 'error', 'message': 'Название товара слишком короткое'}, 400
+
+    try:
+        price = Decimal(str(price_raw))
+        if price <= 0:
+            raise ValueError
+    except (TypeError, ValueError, InvalidOperation):
+        return {'status': 'error', 'message': 'Цена должна быть положительным числом'}, 400
+
+    image_url = Config.DEFAULT_PRODUCT_IMAGE
+    if image_file and image_file.filename:
+        original_name = image_file.filename or ''
+        if allowed_file(original_name):
+            filename = f'{uuid4().hex}_{secure_filename(original_name)}'
+            image_file.save(os.path.join(Config.UPLOAD_FOLDER, filename))
+            image_url = uploads_url(filename)
+
+    product = Product(name=name, price=price, image=image_url, description=description, stock=10)
+    db.session.add(product)
+    db.session.commit()
+
+    return {'status': 'success', 'message': 'Товар успешно добавлен', 'id': product.id}, 201
+
+
+def update_product(product_id, name, price_raw, stock_raw, description):
+    product = db.session.get(Product, product_id)
+    if not product:
+        return {'status': 'error', 'message': 'Товар не найден'}, 404
+
+    name = (name or '').strip()
+    description = (description or '').strip()
+
+    if name:
+        if len(name) < 3:
+            return {'status': 'error', 'message': 'Название товара слишком короткое'}, 400
+        product.name = name
+
+    if price_raw is not None:
+        try:
+            price = Decimal(str(price_raw))
+            if price <= 0:
+                raise ValueError
+        except (TypeError, ValueError, InvalidOperation):
+            return {'status': 'error', 'message': 'Цена должна быть положительным числом'}, 400
+        product.price = price
+
+    if stock_raw is not None:
+        try:
+            stock = int(stock_raw)
+            if stock < 0:
+                raise ValueError
+        except (TypeError, ValueError):
+            return {'status': 'error', 'message': 'Остаток должен быть целым неотрицательным числом'}, 400
+        product.stock = stock
+
+    if description:
+        product.description = description
+
+    db.session.commit()
+    return {'status': 'success', 'message': 'Товар обновлен', 'product': _to_dict(product)}, 200
+
+
+def update_product_image(product_id, image_file):
+    product = db.session.get(Product, product_id)
+    if not product:
+        return {'status': 'error', 'message': 'Товар не найден'}, 404
+
+    if not image_file or not image_file.filename:
+        return {'status': 'error', 'message': 'Файл изображения не выбран'}, 400
+
+    original_name = image_file.filename or ''
+    if not allowed_file(original_name):
+        return {'status': 'error', 'message': 'Недопустимый формат файла (png, jpg, jpeg, gif, webp)'}, 400
+
+    filename = f'{uuid4().hex}_{secure_filename(original_name)}'
+    image_file.save(os.path.join(Config.UPLOAD_FOLDER, filename))
+
+    # Удаляем старое загруженное изображение с диска
+    old_url = product.image or ''
+    if '/uploads/' in old_url:
+        old_name = old_url.rsplit('/', 1)[-1]
+        old_path = os.path.join(Config.UPLOAD_FOLDER, old_name)
+        if os.path.exists(old_path) and old_path != os.path.join(Config.UPLOAD_FOLDER, filename):
+            os.remove(old_path)
+
+    product.image = uploads_url(filename)
+    db.session.commit()
+    return {'status': 'success', 'message': 'Фото товара обновлено', 'image': product.image}, 200
+
+
+def delete_product(product_id):
+    product = db.session.get(Product, product_id)
+    if not product:
+        return {'status': 'error', 'message': 'Товар не найден'}, 404
+
+    db.session.delete(product)
+    db.session.commit()
+    return {'status': 'success', 'message': f'Товар с ID {product_id} удален'}, 200
