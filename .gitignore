@@ -11,5 +11,8 @@ tempCodeRunnerFile.*
 instance/
 *.db
 
+# Загруженные изображения товаров (пользовательский контент)
+backend/static/uploads/
+
 # macOS
 .DS_Store
