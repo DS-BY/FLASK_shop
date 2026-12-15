@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Запуск магазина (Flask)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/backend/app.py",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "cwd": "${workspaceFolder}/backend",
+      "env": {
+        "FLASK_USE_RELOADER": "0"
+      },
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}

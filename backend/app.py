@@ -84,4 +84,6 @@ if __name__ == '__main__':
         db.create_all()
         seed_database()
 
-    app.run(debug=True, port=5001)
+    # Релоадер мешает отладчику (VS Code Run and Debug) — отключается через переменную окружения.
+    use_reloader = os.environ.get('FLASK_USE_RELOADER', '1') != '0'
+    app.run(debug=True, port=5001, use_reloader=use_reloader)
