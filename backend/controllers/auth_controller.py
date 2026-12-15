@@ -27,7 +27,10 @@ def _validate_credentials(email, password):
         return {'status': 'error', 'message': 'Некорректный формат Email'}, 400
 
     if len(password) < MIN_PASSWORD_LENGTH:
-        return {'status': 'error', 'message': f'Пароль должен быть минимум {MIN_PASSWORD_LENGTH} символов'}, 400
+        return {
+            'status': 'error',
+            'message': f'Пароль должен быть минимум {MIN_PASSWORD_LENGTH} символов',
+        }, 400
 
     return None
 

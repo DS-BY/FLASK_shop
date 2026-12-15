@@ -1,4 +1,5 @@
 """Авторизация: подписанные токены и декораторы для защиты API по ролям."""
+
 from functools import wraps
 
 from flask import jsonify, request
@@ -24,7 +25,7 @@ def get_current_user():
     if not auth_header.startswith('Bearer '):
         return None
 
-    token = auth_header[len('Bearer '):].strip()
+    token = auth_header[len('Bearer ') :].strip()
     if not token:
         return None
 
@@ -45,6 +46,7 @@ def require_role(*roles):
 
     Если роли не переданы — проверяется только факт авторизации (любая роль).
     """
+
     def decorator(view):
         @wraps(view)
         def wrapped(*args, **kwargs):
@@ -54,7 +56,9 @@ def require_role(*roles):
             if roles and user.role not in roles:
                 return jsonify({'status': 'error', 'message': 'Недостаточно прав'}), 403
             return view(*args, **kwargs)
+
         return wrapped
+
     return decorator
 
 

@@ -88,7 +88,10 @@ def update_product(product_id, name, price_raw, stock_raw, description):
             if stock < 0:
                 raise ValueError
         except (TypeError, ValueError):
-            return {'status': 'error', 'message': 'Остаток должен быть целым неотрицательным числом'}, 400
+            return {
+                'status': 'error',
+                'message': 'Остаток должен быть целым неотрицательным числом',
+            }, 400
         product.stock = stock
 
     if description:
@@ -108,7 +111,10 @@ def update_product_image(product_id, image_file):
 
     original_name = image_file.filename or ''
     if not allowed_file(original_name):
-        return {'status': 'error', 'message': 'Недопустимый формат файла (png, jpg, jpeg, gif, webp)'}, 400
+        return {
+            'status': 'error',
+            'message': 'Недопустимый формат файла (png, jpg, jpeg, gif, webp)',
+        }, 400
 
     filename = f'{uuid4().hex}_{secure_filename(original_name)}'
     image_file.save(os.path.join(Config.UPLOAD_FOLDER, filename))

@@ -1,4 +1,5 @@
 """Отдача файлов фронтенда, чтобы проект работал как единое приложение."""
+
 import os
 
 from flask import Blueprint, send_from_directory

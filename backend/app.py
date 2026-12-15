@@ -42,20 +42,90 @@ app = create_app()
 
 
 DEFAULT_PRODUCTS = [
-    {'name': 'Смартфон iPhone 15 128 ГБ', 'price': Decimal('79990.00'), 'stock': 12, 'description': 'Apple iPhone 15, память 128 ГБ, чёрный'},
-    {'name': 'Смартфон Samsung Galaxy S24', 'price': Decimal('74990.00'), 'stock': 0, 'description': 'Samsung Galaxy S24 256 ГБ, графит'},
-    {'name': 'Ноутбук MacBook Air 13 M2', 'price': Decimal('109990.00'), 'stock': 6, 'description': 'Apple MacBook Air 13, чип M2, 8/256 ГБ'},
-    {'name': 'Ноутбук Lenovo IdeaPad 3', 'price': Decimal('54990.00'), 'stock': 9, 'description': 'Lenovo IdeaPad 3 15.6", Ryzen 5, 16/512 ГБ'},
-    {'name': 'Планшет iPad 10.9 2022', 'price': Decimal('42990.00'), 'stock': 7, 'description': 'Apple iPad 10.9, 64 ГБ, Wi-Fi'},
-    {'name': 'Наушники Sony WH-1000XM5', 'price': Decimal('29990.00'), 'stock': 15, 'description': 'Беспроводные наушники Sony с шумоподавлением'},
-    {'name': 'Наушники AirPods Pro 2', 'price': Decimal('24990.00'), 'stock': 20, 'description': 'Apple AirPods Pro 2, разъём USB-C'},
-    {'name': 'Клавиатура Logitech MX Keys', 'price': Decimal('11990.00'), 'stock': 25, 'description': 'Беспроводная клавиатура Logitech MX Keys'},
-    {'name': 'Мышь Logitech MX Master 3S', 'price': Decimal('9990.00'), 'stock': 18, 'description': 'Беспроводная мышь Logitech MX Master 3S'},
-    {'name': 'Монитор LG 27UP850-W', 'price': Decimal('32990.00'), 'stock': 10, 'description': 'Монитор LG 27", 4K UHD, IPS'},
-    {'name': 'Внешний SSD Samsung T7 1 ТБ', 'price': Decimal('10990.00'), 'stock': 30, 'description': 'Внешний SSD Samsung T7, 1 ТБ, USB 3.2'},
-    {'name': 'Роутер TP-Link Archer AX55', 'price': Decimal('6490.00'), 'stock': 22, 'description': 'Роутер TP-Link Archer AX55, Wi-Fi 6'},
-    {'name': 'Умная колонка Яндекс Станция 2', 'price': Decimal('10990.00'), 'stock': 14, 'description': 'Умная колонка Яндекс Станция 2 с Алисой'},
-    {'name': 'Фитнес-браслет Xiaomi Smart Band 8', 'price': Decimal('3490.00'), 'stock': 40, 'description': 'Фитнес-браслет Xiaomi Smart Band 8'},
+    {
+        'name': 'Смартфон iPhone 15 128 ГБ',
+        'price': Decimal('79990.00'),
+        'stock': 12,
+        'description': 'Apple iPhone 15, память 128 ГБ, чёрный',
+    },
+    {
+        'name': 'Смартфон Samsung Galaxy S24',
+        'price': Decimal('74990.00'),
+        'stock': 0,
+        'description': 'Samsung Galaxy S24 256 ГБ, графит',
+    },
+    {
+        'name': 'Ноутбук MacBook Air 13 M2',
+        'price': Decimal('109990.00'),
+        'stock': 6,
+        'description': 'Apple MacBook Air 13, чип M2, 8/256 ГБ',
+    },
+    {
+        'name': 'Ноутбук Lenovo IdeaPad 3',
+        'price': Decimal('54990.00'),
+        'stock': 9,
+        'description': 'Lenovo IdeaPad 3 15.6", Ryzen 5, 16/512 ГБ',
+    },
+    {
+        'name': 'Планшет iPad 10.9 2022',
+        'price': Decimal('42990.00'),
+        'stock': 7,
+        'description': 'Apple iPad 10.9, 64 ГБ, Wi-Fi',
+    },
+    {
+        'name': 'Наушники Sony WH-1000XM5',
+        'price': Decimal('29990.00'),
+        'stock': 15,
+        'description': 'Беспроводные наушники Sony с шумоподавлением',
+    },
+    {
+        'name': 'Наушники AirPods Pro 2',
+        'price': Decimal('24990.00'),
+        'stock': 20,
+        'description': 'Apple AirPods Pro 2, разъём USB-C',
+    },
+    {
+        'name': 'Клавиатура Logitech MX Keys',
+        'price': Decimal('11990.00'),
+        'stock': 25,
+        'description': 'Беспроводная клавиатура Logitech MX Keys',
+    },
+    {
+        'name': 'Мышь Logitech MX Master 3S',
+        'price': Decimal('9990.00'),
+        'stock': 18,
+        'description': 'Беспроводная мышь Logitech MX Master 3S',
+    },
+    {
+        'name': 'Монитор LG 27UP850-W',
+        'price': Decimal('32990.00'),
+        'stock': 10,
+        'description': 'Монитор LG 27", 4K UHD, IPS',
+    },
+    {
+        'name': 'Внешний SSD Samsung T7 1 ТБ',
+        'price': Decimal('10990.00'),
+        'stock': 30,
+        'description': 'Внешний SSD Samsung T7, 1 ТБ, USB 3.2',
+    },
+    {
+        'name': 'Роутер TP-Link Archer AX55',
+        'price': Decimal('6490.00'),
+        'stock': 22,
+        'description': 'Роутер TP-Link Archer AX55, Wi-Fi 6',
+    },
+    {
+        'name': 'Умная колонка Яндекс Станция 2',
+        'price': Decimal('10990.00'),
+        'stock': 14,
+        'description': 'Умная колонка Яндекс Станция 2 с Алисой',
+    },
+    {
+        'name': 'Фитнес-браслет Xiaomi Smart Band 8',
+        'price': Decimal('3490.00'),
+        'stock': 40,
+        'description': 'Фитнес-браслет Xiaomi Smart Band 8',
+    },
 ]
 
 
@@ -71,11 +141,15 @@ def seed_database():
     db.session.commit()
 
     if not User.query.filter_by(email=Config.ADMIN_EMAIL).first():
-        db.session.add(User(
-            email=Config.ADMIN_EMAIL,
-            password_hash=bcrypt.hashpw(Config.ADMIN_PASSWORD.encode('utf-8'), bcrypt.gensalt()).decode('utf-8'),
-            role='admin',
-        ))
+        db.session.add(
+            User(
+                email=Config.ADMIN_EMAIL,
+                password_hash=bcrypt.hashpw(
+                    Config.ADMIN_PASSWORD.encode('utf-8'), bcrypt.gensalt()
+                ).decode('utf-8'),
+                role='admin',
+            )
+        )
         db.session.commit()
 
 

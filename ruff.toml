@@ -1,3 +1,6 @@
+# Длина строки автоформатирования (по умолчанию 88 — для текущего стиля комфортнее 100).
+line-length = 100
+
 [lint]
 # Проверять сортировку импортов (isort) при обычном `ruff check`
 extend-select = ["I"]
@@ -5,3 +8,7 @@ extend-select = ["I"]
 [lint.isort]
 # Локальные модули приложения: будут отделены от сторонних библиотек
 known-first-party = ["config", "controllers", "decorators", "extensions", "models", "utils", "views"]
+
+[format]
+# Проект использует одинарные кавычки — сохраняем их при автоформатировании.
+quote-style = "single"
