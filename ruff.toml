@@ -1,0 +1,7 @@
+[lint]
+# Проверять сортировку импортов (isort) при обычном `ruff check`
+extend-select = ["I"]
+
+[lint.isort]
+# Локальные модули приложения: будут отделены от сторонних библиотек
+known-first-party = ["config", "controllers", "extensions", "models", "utils", "views"]
