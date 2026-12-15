@@ -4,6 +4,9 @@ __pycache__/
 .venv/
 .ruff_cache/
 
+# Артефакты расширения Code Runner (создаётся при запуске выделенного фрагмента)
+tempCodeRunnerFile.*
+
 # Локальная база данных SQLite
 instance/
 *.db
