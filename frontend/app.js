@@ -50,7 +50,7 @@ async function handleAuth(type) {
     }
 
     const endpoint = type === 'login' ? '/login' : '/register';
-    
+
     try {
         const response = await fetch(`${API_URL}${endpoint}`, {
             method: 'POST',
@@ -111,7 +111,7 @@ async function loadUserOrders(userId) {
         const response = await fetch(`${API_URL}/users/${userId}/orders`);
         const orders = await response.json();
         const ordersList = document.getElementById('orders-list');
-        
+
         if (orders.length === 0) {
             ordersList.innerHTML = "У вас пока нет заказов.";
             return;
@@ -254,7 +254,7 @@ async function checkout() {
             body: JSON.stringify({ user_id: userId, items })
         });
         const result = await response.json();
-        
+
         if (response.ok) {
             alert(result.message);
             cart = [];
