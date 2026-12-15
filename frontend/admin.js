@@ -1,6 +1,23 @@
 const API_URL = 'http://127.0.0.1:5001/api';
 let productsList = [];
 
+function authHeaders(json = false) {
+    const headers = {};
+    if (json) headers['Content-Type'] = 'application/json';
+    const token = localStorage.getItem('token');
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    return headers;
+}
+
+function handleUnauthorized(response) {
+    if (response.status === 401) {
+        localStorage.clear();
+        showLogin();
+        return true;
+    }
+    return false;
+}
+
 function showAdminPanel() {
     document.getElementById('login-block').style.display = 'none';
     document.getElementById('admin-block').style.display = 'block';
@@ -28,6 +45,7 @@ async function adminLogin(event) {
         const result = await response.json();
 
         if (response.ok && result.user && result.user.role === 'admin') {
+            localStorage.setItem('token', result.token);
             localStorage.setItem('adminUser', JSON.stringify(result.user));
             showAdminPanel();
             loadAdminProducts();
@@ -41,14 +59,16 @@ async function adminLogin(event) {
 }
 
 function adminLogout() {
-    localStorage.removeItem('adminUser');
+    localStorage.clear();
     document.getElementById('admin-login-form').reset();
     showLogin();
 }
 
 async function loadAdminProducts() {
     try {
-        const response = await fetch(`${API_URL}/products`);
+        const response = await fetch(`${API_URL}/products`, {
+            headers: authHeaders()
+        });
         const products = await response.json();
         productsList = products;
         const tableBody = document.getElementById('admin-products-table');
@@ -107,8 +127,10 @@ async function createProduct(event) {
     try {
         const response = await fetch(`${API_URL}/products`, {
             method: 'POST',
+            headers: authHeaders(),
             body: formData
         });
+        if (handleUnauthorized(response)) return;
         const result = await response.json();
 
         if (response.ok) {
@@ -137,8 +159,10 @@ function changeProductImage(id) {
         try {
             const response = await fetch(`${API_URL}/products/${id}/image`, {
                 method: 'POST',
+                headers: authHeaders(),
                 body: formData
             });
+            if (handleUnauthorized(response)) return;
             const result = await response.json();
 
             if (response.ok) {
@@ -180,9 +204,10 @@ async function saveProduct() {
     try {
         const response = await fetch(`${API_URL}/products/${id}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: authHeaders(true),
             body: JSON.stringify({ name, price, stock, description })
         });
+        if (handleUnauthorized(response)) return;
         const result = await response.json();
 
         if (response.ok) {
@@ -202,8 +227,10 @@ async function deleteProduct(id) {
 
     try {
         const response = await fetch(`${API_URL}/products/${id}`, {
-            method: 'DELETE'
+            method: 'DELETE',
+            headers: authHeaders()
         });
+        if (handleUnauthorized(response)) return;
         const result = await response.json();
 
         if (response.ok) {

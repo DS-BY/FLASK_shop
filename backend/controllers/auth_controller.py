@@ -3,6 +3,7 @@ import re
 
 import bcrypt
 
+from decorators import generate_token
 from extensions import db
 from models import User
 
@@ -63,6 +64,7 @@ def login_user(email, password):
         return {
             'status': 'success',
             'message': 'Вход выполнен успешно!',
+            'token': generate_token(user.id),
             'user': {'id': user.id, 'email': user.email, 'role': user.role},
         }, 200
 

@@ -3,4 +3,4 @@ from models.order_item import OrderItem
 from models.product import Product
 from models.user import User
 
-__all__ = ['Product', 'User', 'Order', 'OrderItem']
+__all__ = ['Order', 'OrderItem', 'Product', 'User']

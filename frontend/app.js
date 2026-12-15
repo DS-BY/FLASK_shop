@@ -7,6 +7,14 @@ const MIN_PASSWORD_LENGTH = 6;
 // Корзина: [{ id, name, price, stock, quantity }]
 let cart = [];
 
+function authHeaders(json = false) {
+    const headers = {};
+    if (json) headers['Content-Type'] = 'application/json';
+    const token = localStorage.getItem('token');
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    return headers;
+}
+
 function checkAuth() {
     const userId = localStorage.getItem('userId');
     const userEmail = localStorage.getItem('userEmail');
@@ -62,6 +70,7 @@ async function handleAuth(type) {
         if (response.ok) {
             alert(result.message);
             if (type === 'login') {
+                localStorage.setItem('token', result.token);
                 localStorage.setItem('userId', result.user.id);
                 localStorage.setItem('userEmail', result.user.email);
                 checkAuth();
@@ -108,7 +117,13 @@ async function loadProducts() {
 
 async function loadUserOrders(userId) {
     try {
-        const response = await fetch(`${API_URL}/users/${userId}/orders`);
+        const response = await fetch(`${API_URL}/users/${userId}/orders`, {
+            headers: authHeaders()
+        });
+        if (response.status === 401) {
+            logout();
+            return;
+        }
         const orders = await response.json();
         const ordersList = document.getElementById('orders-list');
 
@@ -246,12 +261,16 @@ async function checkout() {
     const items = cart.map(item => ({ product_id: item.id, quantity: item.quantity }));
 
     const userId = localStorage.getItem('userId');
+    if (!userId || !localStorage.getItem('token')) {
+        alert("Пожалуйста, войдите, чтобы оформить заказ.");
+        return;
+    }
 
     try {
         const response = await fetch(`${API_URL}/order`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id: userId, items })
+            headers: authHeaders(true),
+            body: JSON.stringify({ items })
         });
         const result = await response.json();
 
@@ -260,7 +279,7 @@ async function checkout() {
             cart = [];
             updateCartUI();
             loadProducts();
-            if (userId) loadUserOrders(userId);
+            loadUserOrders(userId);
         } else {
             alert("Ошибка: " + result.message);
         }

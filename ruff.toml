@@ -4,4 +4,4 @@ extend-select = ["I"]
 
 [lint.isort]
 # Локальные модули приложения: будут отделены от сторонних библиотек
-known-first-party = ["config", "controllers", "extensions", "models", "utils", "views"]
+known-first-party = ["config", "controllers", "decorators", "extensions", "models", "utils", "views"]

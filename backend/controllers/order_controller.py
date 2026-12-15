@@ -1,4 +1,6 @@
 # pyright: reportCallIssue=false
+from sqlalchemy.exc import SQLAlchemyError
+
 from extensions import db
 from models import Order, OrderItem, Product
 
@@ -12,8 +14,13 @@ def create_order(user_id, cart_items):
         order_items = []
 
         for item in cart_items:
-            product_id = item['product_id']
-            quantity = int(item['quantity'])
+            try:
+                product_id = int(item['product_id'])
+                quantity = int(item['quantity'])
+                if quantity <= 0:
+                    raise ValueError
+            except (KeyError, TypeError, ValueError):
+                return {'status': 'error', 'message': 'Некорректные данные товара в корзине'}, 400
 
             product = db.session.get(Product, product_id)
             if not product:
@@ -38,7 +45,7 @@ def create_order(user_id, cart_items):
 
         return {'status': 'success', 'message': f'Заказ №{order.id} успешно оформлен! Итого: {total_price:.2f} руб.'}, 201
 
-    except Exception:
+    except SQLAlchemyError:
         db.session.rollback()
         return {'status': 'error', 'message': 'Ошибка сервера при создании заказа'}, 500
 
