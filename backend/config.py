@@ -24,3 +24,7 @@ class Config:
     # Учётные данные администратора по умолчанию (создаются при первом запуске)
     ADMIN_EMAIL = 'admin@shop.ru'
     ADMIN_PASSWORD = 'admin12345'
+
+    # Учётные данные демо-пользователя для тестов (создаются при первом запуске)
+    DEMO_EMAIL = 'test@test.com'
+    DEMO_PASSWORD = 'test12345'

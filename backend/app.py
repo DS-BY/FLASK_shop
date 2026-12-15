@@ -130,7 +130,7 @@ DEFAULT_PRODUCTS = [
 
 
 def seed_database():
-    """Идемпотентно наполняет БД стартовым каталогом и администратором.
+    """Идемпотентно наполняет БД стартовым каталогом, администратором и демо-пользователем.
 
     Каждый товар добавляется только если ещё не существует (по названию),
     поэтому повторный запуск не дублирует записи и не пересоздаёт базу.
@@ -148,6 +148,18 @@ def seed_database():
                     Config.ADMIN_PASSWORD.encode('utf-8'), bcrypt.gensalt()
                 ).decode('utf-8'),
                 role='admin',
+            )
+        )
+        db.session.commit()
+
+    if not User.query.filter_by(email=Config.DEMO_EMAIL).first():
+        db.session.add(
+            User(
+                email=Config.DEMO_EMAIL,
+                password_hash=bcrypt.hashpw(
+                    Config.DEMO_PASSWORD.encode('utf-8'), bcrypt.gensalt()
+                ).decode('utf-8'),
+                role='customer',
             )
         )
         db.session.commit()
