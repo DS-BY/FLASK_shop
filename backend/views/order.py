@@ -12,6 +12,8 @@ def create_order():
     payload = request.json or {}
     # user_id берём из токена, а не из тела запроса — это защита от подмены.
     user = get_current_user()
+    if user is None:
+        return jsonify({'status': 'error', 'message': 'Требуется авторизация'}), 401
     data, status = order_controller.create_order(
         user_id=user.id,
         cart_items=payload.get('items', []),
@@ -23,6 +25,8 @@ def create_order():
 @require_auth
 def get_user_orders(user_id):
     user = get_current_user()
+    if user is None:
+        return jsonify({'status': 'error', 'message': 'Требуется авторизация'}), 401
     # Свои заказы может смотреть сам пользователь, чужие — только администратор.
     if user.role != 'admin' and user.id != user_id:
         return jsonify({'status': 'error', 'message': 'Недостаточно прав'}), 403
