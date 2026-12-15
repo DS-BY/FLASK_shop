@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+
+# Локальная база данных SQLite
+instance/
+*.db
+
+# macOS
+.DS_Store
