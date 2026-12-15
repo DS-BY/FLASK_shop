@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Интернет-Магазин с Личным Кабинетом</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; margin: 0 auto; max-width: 1200px; }
+        .header { display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .main-container { display: flex; gap: 20px; }
+        #catalog { display: flex; gap: 20px; flex-wrap: wrap; width: 50%; }
+        .product-card { border: 1px solid #ccc; padding: 15px; border-radius: 8px; text-align: center; width: 180px; }
+        .product-card img { max-width: 100%; height: auto; border-radius: 4px; }
+        #right-panel { width: 50%; display: flex; flex-direction: column; gap: 20px; }
+        .block-card { border: 1px solid #eee; padding: 20px; border-radius: 8px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        button { background: #28a745; color: white; border: none; padding: 8px 12px; cursor: pointer; border-radius: 5px; }
+        button:hover { background: #218838; }
+        .btn-secondary { background: #6c757d; }
+        .btn-secondary:hover { background: #5a6268; }
+        input { padding: 8px; margin: 5px 0; width: 90%; display: block; }
+        .order-box { border: 1px solid #ddd; padding: 10px; margin-top: 10px; border-radius: 5px; background: #fafafa; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🛍️ My Shop</h1>
+        <div><a href="admin.html" style="margin-right: 15px;">Панель администратора →</a><span id="auth-status">Проверка авторизации...</span></div>
+    </div>
+
+    <div class="main-container">
+        <div id="catalog"><h2>Загрузка товаров...</h2></div>
+
+        <div id="right-panel">
+            <div id="auth-block" class="block-card">
+                <h3>Вход / Регистрация</h3>
+                <input type="email" id="auth-email" placeholder="E-mail" required>
+                <input type="password" id="auth-password" placeholder="Пароль" required>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <button onclick="handleAuth('login')">Войти</button>
+                    <button class="btn-secondary" onclick="handleAuth('register')">Зарегистрироваться</button>
+                </div>
+            </div>
+
+            <div class="block-card">
+                <h3>🛒 Корзина</h3>
+                <ul id="cart-items"></ul>
+                <p><strong>Итого:</strong> <span id="cart-total">0</span> руб.</p>
+                <button id="checkout-btn" onclick="checkout()">Оформить заказ</button>
+            </div>
+
+            <div id="orders-block" class="block-card" style="display: none;">
+                <h3>📦 Мои заказы</h3>
+                <div id="orders-list">У вас пока нет заказов.</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
