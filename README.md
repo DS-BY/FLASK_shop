@@ -37,7 +37,7 @@ python app.py                 # или без активации venv: ../.venv/
 
 - **Витрина магазина:** <http://127.0.0.1:5001>
 - **Панель администратора:** <http://127.0.0.1:5001/admin.html>
-- **REST API (каталог):** <http://127.0.0.1:5001/api/products>
+- **REST API:** <http://127.0.0.1:5001/api/products> (спецификация — `openapi.yaml`)
 
 *При первом запуске в `backend/instance/` создаётся база `shop.db`, наполняется демо-товарами и администратором.*
 
@@ -122,3 +122,16 @@ sequenceDiagram
     C-->>V: dict, 201
     V-->>B: jsonify(dict), 201
 ```
+
+## REST API (OpenAPI)
+
+Полная спецификация API — в [openapi.yaml](openapi.yaml) (OpenAPI 3.0).
+
+Основные эндпоинты:
+- **Products** — `/api/products` (каталог и CRUD товаров, только `admin`);
+- **Auth** — `/api/register`, `/api/login` (логин выдаёт Bearer-токен);
+- **Orders** — `/api/order`, `/api/users/{id}/orders` (требуют Bearer-токен).
+
+Как посмотреть:
+- открыть [Swagger Editor](https://editor.swagger.io/) и вставить содержимое `openapi.yaml`;
+- либо открыть файл в VS Code с расширением **OpenAPI (Swagger Editor)** или **Redoc**.
