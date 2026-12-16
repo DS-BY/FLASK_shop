@@ -128,10 +128,12 @@ sequenceDiagram
 Полная спецификация API — в [openapi.yaml](openapi.yaml) (OpenAPI 3.0).
 
 Основные эндпоинты:
+
 - **Products** — `/api/products` (каталог и CRUD товаров, только `admin`);
 - **Auth** — `/api/register`, `/api/login` (логин выдаёт Bearer-токен);
 - **Orders** — `/api/order`, `/api/users/{id}/orders` (требуют Bearer-токен).
 
 Как посмотреть:
+
 - открыть [Swagger Editor](https://editor.swagger.io/) и вставить содержимое `openapi.yaml`;
 - либо открыть файл в VS Code с расширением **OpenAPI (Swagger Editor)** или **Redoc**.
