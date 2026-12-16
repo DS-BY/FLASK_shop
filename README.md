@@ -73,3 +73,52 @@ python app.py                 # или без активации venv: ../.venv/
 - `users` — почта, роль (`customer`/`admin`) и криптографические хэши паролей.
 - `orders` — общие сведения о чеках покупателей (дата, итоговая сумма, статус).
 - `order_items` — связующая таблица "Многие ко многим", фиксирующая цену и количество конкретного товара в рамках одного заказа.
+
+## Архитектура модулей (взаимодействие)
+
+### Модули бэкенда
+
+```mermaid
+flowchart TD
+    Client[Браузер / curl] -->|HTTP| App[app.py — Flask + CORS]
+
+    subgraph Backend
+        App --> Views[views/ — маршруты-блюпринты]
+        Views -->|вызывает| Controllers[controllers/ — бизнес-логика]
+        Views -->|декоратор| Decorators[decorators.py — токены и роли]
+        Controllers --> Models[models/ — SQLAlchemy-модели]
+        Decorators -->|get_current_user| Models
+        Models --> DB[extensions.py — db]
+    end
+
+    DB --> Sqlite[(SQLite — backend/instance/shop.db)]
+```
+
+### Поток операции «Покупка»
+
+```mermaid
+sequenceDiagram
+    participant B as Браузер
+    participant V as views/order.py
+    participant D as decorators.py
+    participant C as controllers/order_controller.py
+    participant DB as models + extensions.db
+
+    B->>V: POST /api/order (token, items)
+    V->>D: require_auth -> get_current_user()
+    D->>DB: db.session.get(User, user_id)
+    DB-->>D: User (customer/admin)
+    alt нет токена
+        D-->>V: 401
+    end
+    D-->>V: user
+    V->>C: create_order(user.id, items)
+    loop каждый товар
+        C->>DB: db.session.get(Product, id)
+        DB-->>C: product
+        C->>C: stock -= quantity
+    end
+    C->>DB: Order + OrderItem, commit()
+    C-->>V: dict, 201
+    V-->>B: jsonify(dict), 201
+```
