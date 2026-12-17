@@ -16,6 +16,11 @@ function authHeaders(json = false) {
 }
 
 function checkAuth() {
+    // Сброс устаревших сессий, созданных до появления поля userRole.
+    if (localStorage.getItem('userId') && !localStorage.getItem('userRole')) {
+        localStorage.clear();
+    }
+
     const userId = localStorage.getItem('userId');
     const userEmail = localStorage.getItem('userEmail');
     const userRole = localStorage.getItem('userRole');
