@@ -1,6 +1,8 @@
 # Pyright/Pylance: ложные reportCallIssue на конструкторах моделей (динамические kwargs SQLAlchemy)
 # pyright: reportCallIssue=false
 import os
+import threading
+import webbrowser
 from decimal import Decimal
 
 import bcrypt
@@ -169,6 +171,10 @@ if __name__ == '__main__':
     with app.app_context():
         db.create_all()
         seed_database()
+
+    # Автооткрытие витрины в браузере при запуске (отключить: AUTO_OPEN_BROWSER=0).
+    if os.environ.get('AUTO_OPEN_BROWSER', '1') != '0':
+        threading.Timer(1.5, webbrowser.open, args=('http://127.0.0.1:5001',)).start()
 
     # Релоадер мешает отладчику (VS Code Run and Debug) — отключается через переменную окружения.
     use_reloader = os.environ.get('FLASK_USE_RELOADER', '1') != '0'
