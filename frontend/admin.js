@@ -47,6 +47,9 @@ async function adminLogin(event) {
         if (response.ok && result.user && result.user.role === 'admin') {
             localStorage.setItem('token', result.token);
             localStorage.setItem('adminUser', JSON.stringify(result.user));
+            localStorage.setItem('userId', result.user.id);
+            localStorage.setItem('userEmail', result.user.email);
+            localStorage.setItem('userRole', result.user.role);
             showAdminPanel();
             loadAdminProducts();
         } else {
