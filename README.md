@@ -76,52 +76,59 @@ python app.py                 # или без активации venv: ../.venv/
 
 ## Архитектура модулей (взаимодействие)
 
-### Модули бэкенда
+### Совместная C4-диаграмма (frontend + backend + БД)
 
+````markdown
 ```mermaid
 flowchart TD
-    Client[Браузер / curl] -->|HTTP| App[app.py — Flask + CORS]
+    Customer["Покупатель — Person"]
+    Admin["Администратор — Person"]
 
-    subgraph Backend
-        App --> Views[views/ — маршруты-блюпринты]
-        Views -->|вызывает| Controllers[controllers/ — бизнес-логика]
-        Views -->|декоратор| Decorators[decorators.py — токены и роли]
-        Controllers --> Models[models/ — SQLAlchemy-модели]
-        Decorators -->|get_current_user| Models
-        Models --> DB[extensions.py — db]
+    subgraph SPA["SPA — Container (frontend/)"]
+        Index["index.html — Component — витрина"]
+        AdminPage["admin.html — Component — админ-панель"]
+        AppJS["app.js — Component — логика витрины"]
+        AdminJS["admin.js — Component — логика админки"]
     end
 
-    DB --> Sqlite[(SQLite — backend/instance/shop.db)]
+    subgraph Backend["Flask Web App — Container (backend/)"]
+        App["app.py — Component — приложение"]
+        Views["views/ — Component — маршруты"]
+        Controllers["controllers/ — Component — бизнес-логика"]
+        Models["models/ — Component — ORM"]
+        Decorators["decorators.py — Component — токены и роли"]
+        Extensions["extensions.py — Component — db"]
+    end
+
+    DB[(SQLite — Container — shop.db)]
+
+    Customer -->|"HTML / JS"| Index
+    Admin -->|"HTML / JS"| AdminPage
+    Index --> AppJS
+    AdminPage --> AdminJS
+
+    AppJS -->|"fetch /api/*"| Views
+    AdminJS -->|"fetch /api/*"| Views
+
+    Views -->|"декоратор"| Decorators
+    Views -->|"вызывает"| Controllers
+    Decorators -->|"get_current_user"| Models
+    Controllers --> Models
+    Models --> Extensions
+    Extensions --> DB
 ```
+````
 
-### Поток операции «Покупка»
+Как читать:
 
-```mermaid
-sequenceDiagram
-    participant B as Браузер
-    participant V as views/order.py
-    participant D as decorators.py
-    participant C as controllers/order_controller.py
-    participant DB as models + extensions.db
+- **Person** → страницы SPA (`index.html` / `admin.html`).
+- страницы → свои скрипты (`app.js` / `admin.js`).
+- скрипты `fetch` → `views/` (Flask API).
+- `views/` → `controllers/` (логика) и `decorators.py` (проверка ролей).
+- `controllers/` + `decorators` → `models/` (ORM).
+- `models/` → `extensions.db` → **SQLite** (`shop.db`).
 
-    B->>V: POST /api/order (token, items)
-    V->>D: require_auth -> get_current_user()
-    D->>DB: db.session.get(User, user_id)
-    DB-->>D: User (customer/admin)
-    alt нет токена
-        D-->>V: 401
-    end
-    D-->>V: user
-    V->>C: create_order(user.id, items)
-    loop каждый товар
-        C->>DB: db.session.get(Product, id)
-        DB-->>C: product
-        C->>C: stock -= quantity
-    end
-    C->>DB: Order + OrderItem, commit()
-    C-->>V: dict, 201
-    V-->>B: jsonify(dict), 201
-```
+Одна схема закрывает весь путь: от пользователя в браузере до записи в базу.
 
 ## REST API (OpenAPI)
 
