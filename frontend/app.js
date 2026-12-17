@@ -18,12 +18,14 @@ function authHeaders(json = false) {
 function checkAuth() {
     const userId = localStorage.getItem('userId');
     const userEmail = localStorage.getItem('userEmail');
+    const userRole = localStorage.getItem('userRole');
     const authStatus = document.getElementById('auth-status');
     const authBlock = document.getElementById('auth-block');
     const ordersBlock = document.getElementById('orders-block');
 
     if (userId) {
-        authStatus.innerHTML = `Вы вошли как: <b>${userEmail}</b> <button class="btn-secondary" onclick="logout()" style="padding:4px 8px; margin-left:10px;">Выйти</button>`;
+        const adminBadge = userRole === 'admin' ? ' <span class="admin-badge">АВТОРИЗОВАН</span>' : '';
+        authStatus.innerHTML = `Вы вошли как: <b>${userEmail}</b>${adminBadge} <button class="btn-secondary" onclick="logout()" style="padding:4px 8px; margin-left:10px;">Выйти</button>`;
         authBlock.style.display = 'none';
         ordersBlock.style.display = 'block';
         loadUserOrders(userId);
@@ -73,6 +75,7 @@ async function handleAuth(type) {
                 localStorage.setItem('token', result.token);
                 localStorage.setItem('userId', result.user.id);
                 localStorage.setItem('userEmail', result.user.email);
+                localStorage.setItem('userRole', result.user.role);
                 checkAuth();
             }
         } else {
