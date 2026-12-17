@@ -78,7 +78,6 @@ python app.py                 # или без активации venv: ../.venv/
 
 ### Совместная C4-диаграмма (frontend + backend + БД)
 
-````markdown
 ```mermaid
 flowchart TD
     Customer["Покупатель — Person"]
@@ -117,7 +116,6 @@ flowchart TD
     Models --> Extensions
     Extensions --> DB
 ```
-````
 
 Как читать:
 
