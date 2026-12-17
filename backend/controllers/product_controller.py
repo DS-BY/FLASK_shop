@@ -29,7 +29,7 @@ def list_products():
     return [_to_dict(p) for p in products], 200
 
 
-def add_product(name, price_raw, description, image_file):
+def add_product(name, price_raw, stock_raw, description, image_file):
     name = (name or '').strip()
     description = (description or '').strip()
 
@@ -45,6 +45,13 @@ def add_product(name, price_raw, description, image_file):
     except (TypeError, ValueError, InvalidOperation):
         return {'status': 'error', 'message': 'Цена должна быть положительным числом'}, 400
 
+    try:
+        stock = int(stock_raw or 10)
+        if stock < 0:
+            raise ValueError
+    except (TypeError, ValueError):
+        return {'status': 'error', 'message': 'Остаток должен быть целым неотрицательным числом'}, 400
+
     image_url = Config.DEFAULT_PRODUCT_IMAGE
     if image_file and image_file.filename:
         original_name = image_file.filename or ''
@@ -53,7 +60,7 @@ def add_product(name, price_raw, description, image_file):
             image_file.save(os.path.join(Config.UPLOAD_FOLDER, filename))
             image_url = uploads_url(filename)
 
-    product = Product(name=name, price=price, image=image_url, description=description, stock=10)
+    product = Product(name=name, price=price, image=image_url, description=description, stock=stock)
     db.session.add(product)
     db.session.commit()
 

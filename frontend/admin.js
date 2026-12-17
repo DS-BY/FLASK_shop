@@ -81,6 +81,7 @@ async function loadAdminProducts() {
                 <td><img src="${product.image}" width="50" height="50" style="object-fit:cover; border-radius:4px;"></td>
                 <td>${product.name}</td>
                 <td>${product.price} руб.</td>
+                <td>${product.stock} шт.</td>
                 <td>
                     <button class="btn btn-primary" onclick="openEditModal(${product.id})">Изменить</button>
                     <button class="btn btn-edit" onclick="changeProductImage(${product.id})">Сменить фото</button>
@@ -99,10 +100,12 @@ async function createProduct(event) {
 
     const nameInput = document.getElementById('name');
     const priceInput = document.getElementById('price');
+    const stockInput = document.getElementById('stock');
     const imageInput = document.getElementById('image');
 
     const name = nameInput.value.trim();
     const price = parseFloat(priceInput.value);
+    const stock = Number(stockInput.value);
 
     if (name.length < 3) {
         alert("Название товара должно содержать не менее 3 символов.");
@@ -116,9 +119,16 @@ async function createProduct(event) {
         return;
     }
 
+    if (!Number.isInteger(stock) || stock < 0) {
+        alert("Остаток должен быть целым неотрицательным числом.");
+        stockInput.focus();
+        return;
+    }
+
     const formData = new FormData();
     formData.append('name', name);
     formData.append('price', price);
+    formData.append('stock', stock);
 
     if (imageInput.files.length > 0) {
         formData.append('image', imageInput.files[0]);

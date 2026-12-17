@@ -47,6 +47,9 @@ paths:
                   type: number
                 description:
                   type: string
+                stock:
+                  type: integer
+                  minimum: 0
                 image:
                   type: string
                   format: binary

@@ -24,6 +24,7 @@ def add_product():
     data, status = product_controller.add_product(
         name=request.form.get('name', ''),
         price_raw=request.form.get('price'),
+        stock_raw=request.form.get('stock'),
         description=request.form.get('description', ''),
         image_file=request.files.get('image'),
     )
