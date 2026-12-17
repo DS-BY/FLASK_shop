@@ -40,3 +40,10 @@ def app_js():
 @frontend_bp.route('/admin.js')
 def admin_js():
     return send_from_directory(FRONTEND_DIR, 'admin.js')
+
+
+@frontend_bp.after_request
+def no_cache(response):
+    """Запрет кэширования статики фронтенда во время разработки."""
+    response.headers['Cache-Control'] = 'no-store'
+    return response
