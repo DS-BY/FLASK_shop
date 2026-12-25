@@ -1,6 +1,10 @@
 # Длина строки автоформатирования (по умолчанию 88 — для текущего стиля комфортнее 100).
 line-length = 100
 
+# .clinerules — файл правил в формате Markdown, не Python. ruff не парсит markdown,
+# поэтому исключаем его из проверки, иначе он выдаёт invalid-syntax.
+exclude = [".clinerules"]
+
 [lint]
 # Проверять сортировку импортов (isort) при обычном `ruff check`
 extend-select = ["I"]

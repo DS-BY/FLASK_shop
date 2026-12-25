@@ -50,7 +50,10 @@ def add_product(name, price_raw, stock_raw, description, image_file):
         if stock < 0:
             raise ValueError
     except (TypeError, ValueError):
-        return {'status': 'error', 'message': 'Остаток должен быть целым неотрицательным числом'}, 400
+        return {
+            'status': 'error',
+            'message': 'Остаток должен быть целым неотрицательным числом',
+        }, 400
 
     image_url = Config.DEFAULT_PRODUCT_IMAGE
     if image_file and image_file.filename:
