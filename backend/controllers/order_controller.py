@@ -1,5 +1,6 @@
 # pyright: reportCallIssue=false
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import selectinload
 
 from extensions import db
 from models import Order, OrderItem, Product
@@ -73,13 +74,18 @@ def create_order(user_id, cart_items):
         total_price = 0
         order_items = []
 
+        # Batch-load all products in a single IN query to avoid N+1 lookups
+        product_ids = [int(item['product_id']) for item in cart_items]
+        products = db.session.scalars(db.select(Product).where(Product.id.in_(product_ids))).all()
+        products_map = {product.id: product for product in products}
+
         for item in cart_items:
             product_id = int(item['product_id'])
             quantity = int(item['quantity'])
 
-            product, error = _load_product(product_id)
-            if error:
-                return error
+            product = products_map.get(product_id)
+            if product is None:
+                return {'status': 'error', 'message': f'Товар с ID {product_id} не найден'}, 404
 
             error = _check_stock(product, quantity)
             if error:
@@ -97,13 +103,20 @@ def create_order(user_id, cart_items):
 
 
 def get_user_orders(user_id):
-    orders = Order.query.filter_by(user_id=user_id).order_by(Order.created_at.desc()).all()
+    orders = db.session.scalars(
+        db.select(Order)
+        .where(Order.user_id == user_id)
+        .order_by(Order.created_at.desc())
+        .options(
+            selectinload(Order.items).joinedload(OrderItem.product)  # type: ignore[arg-type]  # type: ignore[arg-type, attr-defined]
+        )
+    ).all()
 
     result = []
     for order in orders:
         items = []
         for item in order.items:
-            product = db.session.get(Product, item.product_id)
+            product = item.product
             items.append(
                 {
                     'product_name': product.name if product else 'Товар удален',

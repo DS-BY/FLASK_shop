@@ -7,6 +7,7 @@ from controllers.order_controller import (
     _save_order,
     _validate_cart_items,
     create_order,
+    get_user_orders,
 )
 from extensions import db
 from models import Product
@@ -129,6 +130,45 @@ class TestSaveOrder:
             assert result['status'] == 'success'
             assert 'Заказ №' in result['message']
             assert '200.00 руб.' in result['message']
+
+
+class TestGetUserOrders:
+    """Юнит-тесты get_user_orders."""
+
+    def test_get_user_orders_returns_orders_with_items(self, app, admin_user):
+        """Заказы возвращаются с товарами через eager loading."""
+        from models import Order, OrderItem
+
+        with app.app_context():
+            product1 = Product(name='Product 1', price=100, stock=5)
+            product2 = Product(name='Product 2', price=200, stock=3)
+            db.session.add_all([product1, product2])
+            db.session.commit()
+
+            order1 = Order(user_id=admin_user.id, total_price=300, status='pending')
+            db.session.add(order1)
+            db.session.commit()
+
+            item1 = OrderItem(order_id=order1.id, product_id=product1.id, quantity=2, price=100)
+            item2 = OrderItem(order_id=order1.id, product_id=product2.id, quantity=1, price=200)
+            db.session.add_all([item1, item2])
+            db.session.commit()
+
+            result, status = get_user_orders(admin_user.id)
+            assert status == 200
+            assert len(result) == 1
+            assert result[0]['order_id'] == order1.id
+            assert len(result[0]['items']) == 2
+
+            item_names = {i['product_name'] for i in result[0]['items']}
+            assert item_names == {'Product 1', 'Product 2'}
+
+    def test_get_user_orders_empty_returns_empty_list(self, app, admin_user):
+        """У пользователя без заказов — пустой список."""
+        with app.app_context():
+            result, status = get_user_orders(admin_user.id)
+            assert status == 200
+            assert result == []
 
 
 class TestCreateOrder:
