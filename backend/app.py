@@ -10,7 +10,7 @@ from flask import Flask
 from flask.json.provider import DefaultJSONProvider
 
 from config import Config
-from extensions import cors, db
+from extensions import cors, db, migrate
 from models import Product, User
 from views import register_views
 
@@ -33,6 +33,7 @@ def create_app():
 
     db.init_app(app)
     cors.init_app(app)
+    migrate.init_app(app, db)
 
     os.makedirs(Config.UPLOAD_FOLDER, exist_ok=True)
     register_views(app)
