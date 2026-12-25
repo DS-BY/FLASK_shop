@@ -124,6 +124,7 @@ flowchart TD
 
     App -->|"Config, init_app"| Config
     App -->|"db, cors, migrate"| Extensions
+    App -->|"register blueprints"| Views
     Extensions --> Migrations
 
     Views -->|"require_role / require_auth"| Auth
