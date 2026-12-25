@@ -2,8 +2,8 @@
 import re
 
 import bcrypt
+from auth import generate_token
 
-from decorators import generate_token
 from extensions import db
 from models import User
 

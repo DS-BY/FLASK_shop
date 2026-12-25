@@ -1,7 +1,7 @@
-from flask import Blueprint, jsonify, request
+from auth import require_auth
+from flask import Blueprint, g, jsonify, request
 
 from controllers import order_controller
-from decorators import get_current_user, require_auth
 
 order_bp = Blueprint('order', __name__)
 
@@ -11,7 +11,7 @@ order_bp = Blueprint('order', __name__)
 def create_order():
     payload = request.json or {}
     # user_id берём из токена, а не из тела запроса — это защита от подмены.
-    user = get_current_user()
+    user = g.current_user
     if user is None:
         return jsonify({'status': 'error', 'message': 'Требуется авторизация'}), 401
     data, status = order_controller.create_order(
@@ -24,7 +24,7 @@ def create_order():
 @order_bp.route('/api/users/<int:user_id>/orders', methods=['GET'])
 @require_auth
 def get_user_orders(user_id):
-    user = get_current_user()
+    user = g.current_user
     if user is None:
         return jsonify({'status': 'error', 'message': 'Требуется авторизация'}), 401
     # Свои заказы может смотреть сам пользователь, чужие — только администратор.

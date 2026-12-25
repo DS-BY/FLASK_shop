@@ -1,8 +1,8 @@
+from auth import require_role
 from flask import Blueprint, jsonify, request, send_from_directory
 
 from config import Config
 from controllers import product_controller
-from decorators import require_role
 
 product_bp = Blueprint('product', __name__)
 

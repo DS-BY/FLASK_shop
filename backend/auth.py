@@ -2,7 +2,7 @@
 
 from functools import wraps
 
-from flask import jsonify, request
+from flask import g, jsonify, request
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
 from config import Config
@@ -20,7 +20,14 @@ def generate_token(user_id):
 
 
 def get_current_user():
-    """Возвращает текущего пользователя по заголовку Authorization или None."""
+    """Возвращает текущего пользователя по заголовку Authorization или None.
+
+    Пользователь кэшируется в flask.g на время запроса, чтобы избежать
+    повторных запросов к базе данных при многократных вызовах.
+    """
+    if getattr(g, 'current_user', None) is not None:
+        return g.current_user
+
     auth_header = request.headers.get('Authorization', '')
     if not auth_header.startswith('Bearer '):
         return None
@@ -38,7 +45,9 @@ def get_current_user():
     if not user_id:
         return None
 
-    return db.session.get(User, user_id)
+    current_user = db.session.get(User, user_id)
+    g.current_user = current_user
+    return current_user
 
 
 def require_role(*roles):
