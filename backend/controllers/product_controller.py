@@ -70,19 +70,23 @@ def add_product(name, price_raw, stock_raw, description, image_file):
     return {'status': 'success', 'message': 'Товар успешно добавлен', 'id': product.id}, 201
 
 
-def update_product(product_id, name, price_raw, stock_raw, description):
+def _load_product(product_id):
+    """Загрузка товара из БД. Возвращает (product, None) или (None, error_tuple)."""
     product = db.session.get(Product, product_id)
     if not product:
-        return {'status': 'error', 'message': 'Товар не найден'}, 404
+        return None, ({'status': 'error', 'message': 'Товар не найден'}, 404)
+    return product, None
 
+
+def _validate_product_update_input(name, price_raw, stock_raw, description):
+    """Валидация и очистка входных данных обновления товара."""
     name = (name or '').strip()
     description = (description or '').strip()
 
-    if name:
-        if len(name) < 3:
-            return {'status': 'error', 'message': 'Название товара слишком короткое'}, 400
-        product.name = name
+    if name and len(name) < 3:
+        return {'status': 'error', 'message': 'Название товара слишком короткое'}, 400
 
+    price = None
     if price_raw is not None:
         try:
             price = Decimal(str(price_raw))
@@ -90,8 +94,8 @@ def update_product(product_id, name, price_raw, stock_raw, description):
                 raise ValueError
         except (TypeError, ValueError, InvalidOperation):
             return {'status': 'error', 'message': 'Цена должна быть положительным числом'}, 400
-        product.price = price
 
+    stock = None
     if stock_raw is not None:
         try:
             stock = int(stock_raw)
@@ -102,13 +106,53 @@ def update_product(product_id, name, price_raw, stock_raw, description):
                 'status': 'error',
                 'message': 'Остаток должен быть целым неотрицательным числом',
             }, 400
+
+    return {
+        'name': name,
+        'price': price,
+        'stock': stock,
+        'description': description,
+    }, None
+
+
+def _apply_product_updates(product, validated):
+    """Применение валидированных полей к модели товара."""
+    name = validated['name']
+    price = validated['price']
+    stock = validated['stock']
+    description = validated['description']
+
+    if name:
+        product.name = name
+
+    if price is not None:
+        product.price = price
+
+    if stock is not None:
         product.stock = stock
 
     if description:
         product.description = description
 
+
+def _save_product(product):
+    """Сохранение товара в базе данных и возврат ответа."""
     db.session.commit()
     return {'status': 'success', 'message': 'Товар обновлен', 'product': _to_dict(product)}, 200
+
+
+def update_product(product_id, name, price_raw, stock_raw, description):
+    product, error = _load_product(product_id)
+    if error:
+        return error
+
+    validated, error = _validate_product_update_input(name, price_raw, stock_raw, description)
+    if error is not None:
+        return validated, error
+
+    _apply_product_updates(product, validated)
+
+    return _save_product(product)
 
 
 def update_product_image(product_id, image_file):

@@ -5,53 +5,91 @@ from extensions import db
 from models import Order, OrderItem, Product
 
 
-def create_order(user_id, cart_items):
+def _validate_cart_items(cart_items):
+    """Валидация данных корзины: не пуста, корректные product_id/quantity."""
     if not cart_items:
         return {'status': 'error', 'message': 'Корзина пуста'}, 400
+
+    for item in cart_items:
+        try:
+            int(item['product_id'])
+            int(item['quantity'])
+            if int(item['quantity']) <= 0:
+                raise ValueError
+        except (KeyError, TypeError, ValueError):
+            return {'status': 'error', 'message': 'Некорректные данные товара в корзине'}, 400
+
+    return None
+
+
+def _load_product(product_id):
+    """Загрузка товара из БД. Возвращает (product, None) или (None, error_tuple)."""
+    product = db.session.get(Product, product_id)
+    if not product:
+        return None, ({'status': 'error', 'message': f'Товар с ID {product_id} не найден'}, 404)
+    return product, None
+
+
+def _check_stock(product, quantity):
+    """Проверка остатка товара на складе."""
+    if product.stock < quantity:
+        return {
+            'status': 'error',
+            'message': f"Недостаточно товара '{product.name}' на складе",
+        }, 400
+    return None
+
+
+def _build_order_item(product, quantity):
+    """Уменьшение остатка, расчёт стоимости и создание OrderItem."""
+    product.stock -= quantity
+    item_total = product.price * quantity
+    return OrderItem(product_id=product.id, quantity=quantity, price=product.price), item_total
+
+
+def _save_order(user_id, order_items, total_price):
+    """Сохранение заказа и его позиций в базе данных."""
+    order = Order(user_id=user_id, total_price=total_price, status='pending')
+    for oi in order_items:
+        oi.order = order
+        db.session.add(oi)
+
+    db.session.add(order)
+    db.session.commit()
+
+    return {
+        'status': 'success',
+        'message': f'Заказ №{order.id} успешно оформлен! Итого: {total_price:.2f} руб.',
+    }, 201
+
+
+def create_order(user_id, cart_items):
+    """Создание заказа из корзины пользователя."""
+    error = _validate_cart_items(cart_items)
+    if error:
+        return error
 
     try:
         total_price = 0
         order_items = []
 
         for item in cart_items:
-            try:
-                product_id = int(item['product_id'])
-                quantity = int(item['quantity'])
-                if quantity <= 0:
-                    raise ValueError
-            except (KeyError, TypeError, ValueError):
-                return {'status': 'error', 'message': 'Некорректные данные товара в корзине'}, 400
+            product_id = int(item['product_id'])
+            quantity = int(item['quantity'])
 
-            product = db.session.get(Product, product_id)
-            if not product:
-                return {'status': 'error', 'message': f'Товар с ID {product_id} не найден'}, 404
+            product, error = _load_product(product_id)
+            if error:
+                return error
 
-            if product.stock < quantity:
-                return {
-                    'status': 'error',
-                    'message': f"Недостаточно товара '{product.name}' на складе",
-                }, 400
+            error = _check_stock(product, quantity)
+            if error:
+                return error
 
-            product.stock -= quantity
-            item_total = product.price * quantity
+            order_item, item_total = _build_order_item(product, quantity)
             total_price += item_total
+            order_items.append(order_item)
 
-            order_items.append(
-                OrderItem(product_id=product.id, quantity=quantity, price=product.price)
-            )
-
-        order = Order(user_id=user_id, total_price=total_price, status='pending')
-        for oi in order_items:
-            oi.order = order
-            db.session.add(oi)
-
-        db.session.add(order)
-        db.session.commit()
-
-        return {
-            'status': 'success',
-            'message': f'Заказ №{order.id} успешно оформлен! Итого: {total_price:.2f} руб.',
-        }, 201
+        return _save_order(user_id, order_items, total_price)
 
     except SQLAlchemyError:
         db.session.rollback()
