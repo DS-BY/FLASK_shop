@@ -148,6 +148,7 @@ flowchart TD
 - `controllers/` → `models/` (ORM), `config.py` и `utils.py` (`allowed_file`, `uploads_url`).
 - `models/` → `extensions.db` → **SQLite** (`shop.db`).
 - `app.py` фабрика подключает `db`, `cors`, `migrate` (`extensions.py`) → `migrations/` (Alembic).
+- `app.py` регистрирует blueprints из `views/` (маршруты API).
 
 Одна схема закрывает весь путь: от пользователя в браузере до записи в базу.
 
