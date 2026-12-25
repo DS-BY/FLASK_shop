@@ -3,6 +3,7 @@
 # pyright: reportCallIssue=false
 import os
 from decimal import Decimal, InvalidOperation
+from typing import Any
 from uuid import uuid4
 
 from werkzeug.utils import secure_filename
@@ -13,7 +14,7 @@ from models import Product
 from utils import allowed_file, uploads_url
 
 
-def _to_dict(product):
+def _to_dict(product: Product) -> dict[str, Any]:
     return {
         'id': product.id,
         'name': product.name,
@@ -135,16 +136,23 @@ def _apply_product_updates(product, validated):
         product.description = description
 
 
-def _save_product(product):
+def _save_product(product: Product) -> tuple[dict[str, Any], int]:
     """Сохранение товара в базе данных и возврат ответа."""
     db.session.commit()
     return {'status': 'success', 'message': 'Товар обновлен', 'product': _to_dict(product)}, 200
 
 
-def update_product(product_id, name, price_raw, stock_raw, description):
+def update_product(
+    product_id: int,
+    name: str | None,
+    price_raw: str | None,
+    stock_raw: str | None,
+    description: str | None,
+) -> tuple[dict[str, Any], int]:
     product, error = _load_product(product_id)
     if error:
         return error
+    assert product is not None
 
     validated, error = _validate_product_update_input(name, price_raw, stock_raw, description)
     if error is not None:

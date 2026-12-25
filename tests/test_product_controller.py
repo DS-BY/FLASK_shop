@@ -25,6 +25,7 @@ class TestLoadProduct:
 
             result, error = _load_product(product.id)
             assert error is None
+            assert result is not None
             assert result.id == product.id
 
     def test_missing_product_returns_404(self, app):

@@ -69,6 +69,7 @@ class TestLoadProduct:
             db.session.commit()
             result, error = _load_product(product.id)
             assert error is None
+            assert result is not None
             assert result.id == product.id
             assert result.name == 'Test'
 
