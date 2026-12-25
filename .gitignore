@@ -16,3 +16,6 @@ backend/static/uploads/
 
 # macOS
 .DS_Store
+
+# Cline surgical editing rules (local only)
+.clinerules
