@@ -100,13 +100,17 @@ flowchart TD
     end
 
     subgraph Backend["Flask Web App — Container (backend/)"]
-        App["app.py — Component — приложение"]
-        Views["views/ — Component — маршруты"]
+        App["app.py — Component — фабрика приложения"]
+        Config["config.py — Component — конфигурация"]
+        Views["views/ — Component — маршруты (Blueprint)"]
         Controllers["controllers/ — Component — бизнес-логика"]
         Models["models/ — Component — ORM"]
-        Decorators["decorators.py — Component — токены и роли"]
-        Extensions["extensions.py — Component — db"]
+        Auth["auth.py — Component — токены и роли"]
+        Utils["utils.py — Component — загрузка файлов"]
+        Extensions["extensions.py — Component — db, cors, migrate"]
     end
+
+    Migrations[("migrations/ — Alembic")]
 
     DB[(SQLite — Container — shop.db)]
 
@@ -118,10 +122,17 @@ flowchart TD
     AppJS -->|"fetch /api/*"| Views
     AdminJS -->|"fetch /api/*"| Views
 
-    Views -->|"декоратор"| Decorators
+    App -->|"Config, init_app"| Config
+    App -->|"db, cors, migrate"| Extensions
+    Extensions --> Migrations
+
+    Views -->|"require_role / require_auth"| Auth
     Views -->|"вызывает"| Controllers
-    Decorators -->|"get_current_user"| Models
+    Views -->|"Config.UPLOAD_FOLDER"| Config
+    Auth -->|"get_current_user"| Models
     Controllers --> Models
+    Controllers -->|"Config"| Config
+    Controllers -->|"allowed_file, uploads_url"| Utils
     Models --> Extensions
     Extensions --> DB
 ```
@@ -130,10 +141,12 @@ flowchart TD
 
 - **Person** → страницы SPA (`index.html` / `admin.html`).
 - страницы → свои скрипты (`app.js` / `admin.js`).
-- скрипты `fetch` → `views/` (Flask API).
-- `views/` → `controllers/` (логика) и `decorators.py` (проверка ролей).
-- `controllers/` + `decorators` → `models/` (ORM).
+- скрипты `fetch` → `views/` (Flask API, Blueprints).
+- `views/` → `controllers/` (бизнес-логика), `auth.py` (токены/роли) и `config.py` (конфигурация).
+- `auth.py` → `models/` (`get_current_user` кэширует пользователя в `flask.g`).
+- `controllers/` → `models/` (ORM), `config.py` и `utils.py` (`allowed_file`, `uploads_url`).
 - `models/` → `extensions.db` → **SQLite** (`shop.db`).
+- `app.py` фабрика подключает `db`, `cors`, `migrate` (`extensions.py`) → `migrations/` (Alembic).
 
 Одна схема закрывает весь путь: от пользователя в браузере до записи в базу.
 
